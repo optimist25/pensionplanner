@@ -266,7 +266,9 @@ td.ok{color:var(--good);font-weight:700}td.no{color:var(--bad);font-weight:700}
   <div class="ph">
     <button class="txtbtn" id="dClose">← 대화</button>
     <h2>상세 결과</h2>
-    <button class="txtbtn" id="dCsv">CSV</button>
+    <button class="icon-btn" id="dMenu" aria-label="메뉴">
+      <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>
+    </button>
   </div>
   <div class="pb"><div class="wrap">
     <div class="jump" id="dJump">
@@ -290,7 +292,7 @@ td.ok{color:var(--good);font-weight:700}td.no{color:var(--bad);font-weight:700}
     </div>
     <div class="sec" id="s-imp"><h3 data-ic="bulb">개선 포인트</h3><div id="dImp"></div></div>
     <div class="sec" id="s-tax"><h3 data-ic="percent">세금·절세</h3><div id="dTax"></div></div>
-    <div class="sec" id="s-tbl"><h3 data-ic="table">연도별 상세</h3><p class="sub">세후 · 월 환산 금액(만원)</p><div class="tw" id="dTbl"></div></div>
+    <div class="sec" id="s-tbl"><h3 data-ic="table">연도별 상세</h3><p class="sub">세후 · 월 환산 금액(만원)</p><div class="tw" id="dTbl"></div><div style="text-align:right;margin-top:10px"><button class="linkbtn" id="dCsv">CSV로 저장</button></div></div>
   </div></div>
 </section>
 
@@ -1130,10 +1132,12 @@ function editMenu(first){
   if(!first)bot('또 수정할 게 있나요?');
   var o=[{t:'나이 · '+S.age+'세',v:'age'},{t:'월 목표 · '+fmtK(S.target)+'만원',v:'target'},{t:'물가상승률 · 연 '+S.infl+'%',v:'infl'},
     {t:'연금 상품 수정',v:'prod'},{t:'상품 추가',v:'add'},{t:'상품 삭제',v:'del'}];
+  if(first)o.push({t:'직접 입력 화면',v:'sheet'});
   o.push(first?{t:'수정 안 할래요',v:'cancel'}:{t:'결과 보기',c:'primary',v:'go'});
   askOpts(o,function(x){
     if(x.v==='go'){applyAll('결과 보기');return;}
     if(x.v==='cancel'){usr('수정 안 할래요');editing=false;bot('알겠어요. 그대로 둘게요.');clearFoot();showCard();return;}
+    if(x.v==='sheet'){usr('직접 입력 화면');editing=false;clearFoot();openEditor();return;}
     usr(x.t.split(' · ')[0]);
     if(x.v==='age')editAge();
     else if(x.v==='target')editTarget();
@@ -1358,7 +1362,9 @@ function resultCard(r){
   else if(r.pct>=100){tone='warn';badge='대체로 충분해요';}
   else if(r.pct>=80){tone='warn';badge='조금 부족해요';}
   else{tone='bad';badge='부족해요';}
+  var hasSplit=products.some(function(p){return p.type!=='종신'&&!p.outflow;});
   var bal=r.bals.map(function(b){
+    if(!hasSplit)return '<div class="r-b"><small>수령 '+b.k+'년 뒤</small><b>—</b><em>분할 수령 상품 없음</em></div>';
     if(b.na)return '<div class="r-b"><small>수령 '+b.k+'년 뒤</small><b>—</b><em>계산 범위 밖</em></div>';
     return '<div class="r-b"><small>수령 '+b.k+'년 뒤</small><b class="'+(b.zero?'zero':'')+'">'+(b.zero?'소진':money(b.man))+'</b><em>'+b.year+'년 · '+b.age+'세</em></div>';
   }).join('');
@@ -1368,7 +1374,7 @@ function resultCard(r){
     return '<div class="seg lv'+g.l+'"><i></i><div class="sg-t"><b>'+rngTxt(g)+'</b><small>'+ageTxt(g)+'</small></div>'+
       '<div class="sg-d">월 평균 '+fmtK(g.recv)+'만원 · 목표의 '+g.p+'%'+extra+'</div><span class="sg-b">'+nm+'</span></div>';
   }).join('');
-  var note=r.dep?('분할 수령 재원은 <b>'+r.dep.year+'년('+r.dep.age+'세)</b>에 소진돼요.'+(r.lifetime?' 종신 연금은 계속 나와요.':'')):'분할 수령 재원은 수령 기간 내내 남아 있어요.';
+  var note=!hasSplit?'분할 수령 상품이 없어서 종신 연금(국민연금 등)만 나와요.':r.dep?('분할 수령 재원은 <b>'+r.dep.year+'년('+r.dep.age+'세)</b>에 소진돼요.'+(r.lifetime?' 종신 연금은 계속 나와요.':'')):'분할 수령 재원은 수령 기간 내내 남아 있어요.';
   var el=document.createElement('div');el.className='rcard '+tone;
   el.innerHTML=
     '<div class="r-q">월 목표 '+fmtK(tm)+'만원 · 물가 연 '+ir+'% 반영</div>'+
@@ -1382,7 +1388,7 @@ function resultCard(r){
     '<div class="r-sec">남는 연금 잔고 · 수령 시작('+r.first+'년) 기준</div>'+
     '<div class="r-bal">'+bal+'</div>'+
     '<div class="r-note">'+note+'</div>'+
-    '<div class="r-act"><button type="button" data-a="edit">입력 수정</button><button type="button" class="pri" data-a="detail">상세히 보기</button></div>'+
+    '<div class="r-act"><button type="button" data-a="edit">입력 수정</button><button type="button" class="pri" data-a="detail">상세 결과 보기</button></div>'+
     '<div class="r-foot">물가상승 반영 금액 기준 · 참고용 결과입니다</div>';
   return el;
 }
@@ -1617,6 +1623,7 @@ function applyTheme(m){
   try{localStorage.setItem('nhpTheme',m);}catch(e){}
   var mt=$('meta[name="theme-color"]');if(mt)mt.setAttribute('content',m==='dark'?'#0d0f14':'#f4f5f8');
   if(lastRes&&$('#detail').classList.contains('open'))drawCharts();
+  if(lastRes)reviveCard();
 }
 function share(){
   var d={title:'내 노후준비 플랜B',text:'내 노후자금 현황 알아보기 🔗',url:'https://www.nohuplan.com'};
@@ -1637,11 +1644,8 @@ var IC={
 function openMenu(){
   var dark=document.documentElement.getAttribute('data-theme')==='dark';
   var items=[
-    ['edit','입력 수정',function(){startEdit();},!!lastRes],
-    ['list','직접 입력 화면',function(){openEditor();},!!lastRes],
-    ['chart','상세 결과 보기',function(){openDetail();},!!lastRes],
     ['book','기존 상세버전 보기',function(){openClassic();},true],
-    ['redo','처음부터 다시',function(){if(confirm('처음부터 다시 시작할까요?'))start();},true],
+    ['redo','처음부터 다시',function(){if(confirm('처음부터 다시 시작할까요?')){closeDetail();closeEditor();$('#classic').classList.remove('open');start();}},true],
     '-',
     ['share','친구에게 공유',share,true],
     ['dl','앱으로 설치',function(){if(deferredInstall){deferredInstall.prompt();deferredInstall=null;}},!!deferredInstall],
@@ -1654,7 +1658,7 @@ function openMenu(){
     var b=document.createElement('button');b.type='button';b.innerHTML=IC[it[0]]+'<span>'+it[1]+'</span>';
     b.onclick=function(){closeMenu();it[2]();};m.appendChild(b);
   });
-  var ver=document.createElement('div');ver.className='ver';ver.innerHTML='노후준비 플랜B V5.7<br>참고용 결과이며 실제와 다를 수 있어요';m.appendChild(ver);
+  var ver=document.createElement('div');ver.className='ver';ver.innerHTML='노후준비 플랜B V5.8<br>참고용 결과이며 실제와 다를 수 있어요';m.appendChild(ver);
   $('#menuBack').classList.add('open');
 }
 function openClassic(){
@@ -1684,7 +1688,7 @@ function init(){
   $('#btnMenu').onclick=openMenu;
   $('#menuBack').onclick=function(e){if(e.target.id==='menuBack')closeMenu();};
   $('#cClose').onclick=function(){$('#classic').classList.remove('open');};
-  $('#dClose').onclick=closeDetail;$('#dCsv').onclick=exportCSV;
+  $('#dClose').onclick=closeDetail;$('#dCsv').onclick=exportCSV;$('#dMenu').onclick=openMenu;
   $('#dJump').onclick=function(e){var b=e.target.closest('button[data-j]');if(!b)return;var t=document.getElementById(b.dataset.j);if(t)t.scrollIntoView({behavior:'smooth',block:'start'});};
   $('#wiTarget').addEventListener('input',function(){$('#targetMon').value=this.value;onWhatIf();});
   $('#wiRate').addEventListener('input',function(){whatIfRateDelta=+this.value;onWhatIf();});
