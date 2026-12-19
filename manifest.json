@@ -1,18 +1,20 @@
 {
-  "name": "노후자금 시뮬레이터",
+  "id": "/",
+  "name": "노후준비 플랜B",
   "short_name": "노후플랜B",
-  "description": "오프라인 노후·연금 시뮬레이터 (국민연금·퇴직소득세 포함)",
+  "description": "대화로 답하면 월 연금 수령액이 목표의 몇 %인지, 10·20·30년 뒤 잔고는 얼마인지 바로 알려주는 노후 연금 계산기",
   "lang": "ko",
   "dir": "ltr",
-  "start_url": "./",
-  "scope": "./",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#ffffff",
-  "theme_color": "#0A5BEA",
+  "background_color": "#f4f5f8",
+  "theme_color": "#f4f5f8",
+  "categories": ["finance", "lifestyle"],
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
