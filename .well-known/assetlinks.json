@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.nohuplan.app",
+        "sha256_cert_fingerprints": ["00:A8:39:69:17:79:86:36:32:55:05:4C:B4:CF:66:35:34:95:35:99:B4:CB:90:61:A1:F3:18:F8:D9:A8:25:18"]
+      }
+    }]
