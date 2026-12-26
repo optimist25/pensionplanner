@@ -3,6 +3,7 @@
       "target": {
         "namespace": "android_app",
         "package_name": "com.nohuplan.app",
-        "sha256_cert_fingerprints": ["00:A8:39:69:17:79:86:36:32:55:05:4C:B4:CF:66:35:34:95:35:99:B4:CB:90:61:A1:F3:18:F8:D9:A8:25:18"]
+        "sha256_cert_fingerprints": ["00:A8:39:69:17:79:86:36:32:55:05:4C:B4:CF:66:35:34:95:35:99:B4:CB:90:61:A1:F3:18:F8:D9:A8:25:18",
+        "12:A0:C2:2B:A1:DE:89:DD:30:6A:77:B3:60:E1:63:5B:AB:7B:DD:D5:AA:4D:49:30:DC:71:00:FE:47:F8:B6:D0"]
       }
     }]
