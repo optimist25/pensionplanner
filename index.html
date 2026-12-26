@@ -42,11 +42,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 #top h1{font-size:16.5px;font-weight:800;margin:0;letter-spacing:-.02em}
 #top h1 span{color:var(--pri)}
 #top .sp{flex:1}
-#visitorBadge{display:none;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--text2);background:var(--bg2);border:1px solid var(--border);padding:6px 11px;border-radius:99px;white-space:nowrap}
-#visitorBadge b{font-weight:800;color:var(--pri)}
-#visitorBadge .l2{display:none}
 #top h1{white-space:nowrap}
-@media(max-width:350px){#visitorBadge .l1{display:none}#visitorBadge .l2{display:inline}#visitorBadge{font-size:11.5px;padding:5px 10px}}
 .icon-btn{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:var(--text2)}
 .icon-btn:hover{background:var(--bg3)}
 .icon-btn svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
@@ -244,7 +240,6 @@ td.ok{color:var(--good);font-weight:700}td.no{color:var(--bad);font-weight:700}
   <header id="top">
     <h1>노후준비 <span>플랜B</span></h1>
     <div class="sp"></div>
-    <span id="visitorBadge" title="지금까지 진행된 상담 수"><span class="l1">누적 상담수</span><span class="l2">상담</span> <b id="visitorNum"></b></span>
     <button class="icon-btn" id="btnMenu" aria-label="메뉴">
       <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>
     </button>
@@ -1642,7 +1637,7 @@ function openMenu(){
     var b=document.createElement('button');b.type='button';b.innerHTML=IC[it[0]]+'<span>'+it[1]+'</span>';
     b.onclick=function(){closeMenu();it[2]();};m.appendChild(b);
   });
-  var ver=document.createElement('div');ver.className='ver';ver.innerHTML='노후준비 플랜B V5.13<br>참고용 결과이며 실제와 다를 수 있어요';m.appendChild(ver);
+  var ver=document.createElement('div');ver.className='ver';ver.innerHTML='노후준비 플랜B V5.14<br>참고용 결과이며 실제와 다를 수 있어요';m.appendChild(ver);
   $('#menuBack').classList.add('open');
 }
 function closeMenu(){$('#menuBack').classList.remove('open');}
@@ -1707,17 +1702,6 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 </script>
 <script>
 (function(){
-  var OFFSET=1871; /* 표시값 = 실제 카운트 + 1871 (1872부터 시작) */
-  function show(num){var el=document.getElementById("visitorNum"),bd=document.getElementById("visitorBadge");if(el&&bd){el.textContent=Number(num).toLocaleString("ko-KR");bd.style.display="inline-flex";}}
-  var cached=null;try{cached=sessionStorage.getItem("nhpVisitNum");}catch(e){}
-  if(cached){show(cached);}
-  else{
-    try{fetch("https://countapi.mileshilliard.com/api/v1/hit/nohuplan_com_visitors").then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(d){
-      var n=d&&d.value!=null?parseInt(d.value,10):null;if(n===null||isNaN(n))return;
-      try{sessionStorage.setItem("nhpVisitNum",String(n+OFFSET));}catch(e){}
-      show(n+OFFSET);
-    }).catch(function(){});}catch(e){}
-  }
   if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
 })();
 </script>
